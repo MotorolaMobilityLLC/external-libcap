@@ -8,21 +8,20 @@ PROGS=getpcaps capsh getcap setcap
 
 BUILD=$(PROGS)
 
-all: $(BUILD)
-
 ifeq ($(DYNAMIC),yes)
 LDPATH = LD_LIBRARY_PATH=../libcap
-DEPS = ../libcap/libcap.so
+DEPSBUILD = all
 else
 LDFLAGS += --static
-DEPS = ../libcap/libcap.a
+DEPSBUILD = libcap.a
 endif
 
-../libcap/libcap.a:
-	make -C ../libcap libcap.a
+DEPS=../libcap/libcap.a
 
-../libcap/libcap.so:
-	make -C ../libcap libcap.so
+all: $(BUILD)
+
+$(DEPS):
+	make -C ../libcap $(DEPSBUILD)
 
 $(BUILD): %: %.o $(DEPS)
 	$(CC) $(CFLAGS) -o $@ $< $(LIBCAPLIB) $(LDFLAGS)
